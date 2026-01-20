@@ -241,12 +241,12 @@ class _HomePageState extends State<HomePage> {
                                        TextButton(onPressed: () {
                                          _deleteFile(_selectedFile!);
                                          Navigator.pop(ctx);
-                                       }, child: const Text("Delete", style: TextStyle(color: Colors.red)))
+                                       }, child: Text("Delete", style: TextStyle(color: Theme.of(context).colorScheme.error)))
                                      ],
                                    ));
                                 },
-                                icon: const Icon(Icons.delete, size: 16, color: Colors.grey),
-                                label: const Text("Delete File", style: TextStyle(color: Colors.grey)),
+                                icon: Icon(Icons.delete, size: 20, color: Theme.of(context).colorScheme.error),
+                                label: Text("Delete File", style: TextStyle(color: Theme.of(context).colorScheme.error)),
                               )
                         ],
                       ),
@@ -424,20 +424,47 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
                 style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 24),
-              TextFormField(
-                controller: _qtyController,
-                decoration: const InputDecoration(
-                  labelText: 'Quantity',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.numbers),
-                ),
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter quantity';
-                  }
-                  return null;
-                },
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start, // Align top in case of error text
+                children: [
+                  IconButton.filledTonal(
+                    onPressed: () {
+                      int current = int.tryParse(_qtyController.text) ?? 0;
+                      if (current > 1) {
+                        _qtyController.text = (current - 1).toString();
+                      }
+                    },
+                    icon: const Icon(Icons.remove),
+                    tooltip: 'Decrease quantity',
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _qtyController,
+                      decoration: const InputDecoration(
+                        labelText: 'Quantity',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.numbers),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter quantity';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    onPressed: () {
+                      int current = int.tryParse(_qtyController.text) ?? 0;
+                      _qtyController.text = (current + 1).toString();
+                    },
+                    icon: const Icon(Icons.add),
+                    tooltip: 'Increase quantity',
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               TextFormField(
