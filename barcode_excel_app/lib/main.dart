@@ -104,32 +104,43 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _showCreateFileDialog() async {
     final TextEditingController controller = TextEditingController();
+
+    void submit() {
+      if (controller.text.trim().isNotEmpty) {
+        _createNewFile(controller.text.trim());
+        Navigator.pop(context);
+      }
+    }
+
     return showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('New Excel/CSV File'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Filename',
-            hintText: 'e.g., Inventory_Oct',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                _createNewFile(controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Create'),
-          ),
-        ],
+      builder: (context) => ValueListenableBuilder<TextEditingValue>(
+        valueListenable: controller,
+        builder: (context, value, child) {
+          return AlertDialog(
+            title: const Text('New Excel/CSV File'),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => submit(),
+              decoration: const InputDecoration(
+                labelText: 'Filename',
+                hintText: 'e.g., Inventory_Oct',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: value.text.trim().isNotEmpty ? submit : null,
+                child: const Text('Create'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
