@@ -110,6 +110,14 @@ class _HomePageState extends State<HomePage> {
         title: const Text('New Excel/CSV File'),
         content: TextField(
           controller: controller,
+          autofocus: true,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (value) {
+            if (value.isNotEmpty) {
+              _createNewFile(value);
+              Navigator.pop(context);
+            }
+          },
           decoration: const InputDecoration(
             labelText: 'Filename',
             hintText: 'e.g., Inventory_Oct',
@@ -120,14 +128,19 @@ class _HomePageState extends State<HomePage> {
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
-          FilledButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                _createNewFile(controller.text);
-                Navigator.pop(context);
-              }
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, child) {
+              return FilledButton(
+                onPressed: value.text.isNotEmpty
+                    ? () {
+                        _createNewFile(value.text);
+                        Navigator.pop(context);
+                      }
+                    : null,
+                child: const Text('Create'),
+              );
             },
-            child: const Text('Create'),
           ),
         ],
       ),
