@@ -104,12 +104,23 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _showCreateFileDialog() async {
     final TextEditingController controller = TextEditingController();
+
+    void submit() {
+      if (controller.text.isNotEmpty) {
+        _createNewFile(controller.text);
+        Navigator.pop(context);
+      }
+    }
+
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('New Excel/CSV File'),
         content: TextField(
           controller: controller,
+          autofocus: true,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => submit(),
           decoration: const InputDecoration(
             labelText: 'Filename',
             hintText: 'e.g., Inventory_Oct',
@@ -121,12 +132,7 @@ class _HomePageState extends State<HomePage> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                _createNewFile(controller.text);
-                Navigator.pop(context);
-              }
-            },
+            onPressed: submit,
             child: const Text('Create'),
           ),
         ],
@@ -426,6 +432,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _qtyController,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   labelText: 'Quantity',
                   border: OutlineInputBorder(),
@@ -442,6 +450,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _notesController,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _saveData(),
                 decoration: const InputDecoration(
                   labelText: 'Notes',
                   border: OutlineInputBorder(),
