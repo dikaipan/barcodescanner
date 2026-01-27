@@ -110,10 +110,17 @@ class _HomePageState extends State<HomePage> {
         title: const Text('New Excel/CSV File'),
         content: TextField(
           controller: controller,
+          autofocus: true,
           decoration: const InputDecoration(
             labelText: 'Filename',
             hintText: 'e.g., Inventory_Oct',
           ),
+          onSubmitted: (value) {
+            if (controller.text.isNotEmpty) {
+              _createNewFile(controller.text);
+              Navigator.pop(context);
+            }
+          },
         ),
         actions: [
           TextButton(
@@ -426,6 +433,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _qtyController,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   labelText: 'Quantity',
                   border: OutlineInputBorder(),
