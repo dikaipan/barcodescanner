@@ -363,9 +363,32 @@ class EntryFormScreen extends StatefulWidget {
 
 class _EntryFormScreenState extends State<EntryFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _qtyController = TextEditingController(text: '1');
+  late TextEditingController _qtyController;
   final _notesController = TextEditingController();
+  final FocusNode _qtyFocusNode = FocusNode();
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _qtyController = TextEditingController(text: '1');
+    _qtyFocusNode.addListener(() {
+      if (_qtyFocusNode.hasFocus) {
+        _qtyController.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _qtyController.text.length,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _qtyController.dispose();
+    _notesController.dispose();
+    _qtyFocusNode.dispose();
+    super.dispose();
+  }
 
   Future<void> _saveData() async {
     if (!_formKey.currentState!.validate()) return;
@@ -426,6 +449,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _qtyController,
+                focusNode: _qtyFocusNode,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   labelText: 'Quantity',
                   border: OutlineInputBorder(),
@@ -442,6 +468,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _notesController,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _saveData(),
                 decoration: const InputDecoration(
                   labelText: 'Notes',
                   border: OutlineInputBorder(),
