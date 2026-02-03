@@ -365,7 +365,35 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _qtyController = TextEditingController(text: '1');
   final _notesController = TextEditingController();
+  late FocusNode _qtyFocusNode;
+  late FocusNode _notesFocusNode;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _qtyFocusNode = FocusNode();
+    _notesFocusNode = FocusNode();
+
+    // Select all text when Quantity gets focus
+    _qtyFocusNode.addListener(() {
+      if (_qtyFocusNode.hasFocus) {
+        _qtyController.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _qtyController.text.length,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _qtyFocusNode.dispose();
+    _notesFocusNode.dispose();
+    _qtyController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
 
   Future<void> _saveData() async {
     if (!_formKey.currentState!.validate()) return;
@@ -426,6 +454,12 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _qtyController,
+                focusNode: _qtyFocusNode,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
+                onFieldSubmitted: (_) {
+                  FocusScope.of(context).requestFocus(_notesFocusNode);
+                },
                 decoration: const InputDecoration(
                   labelText: 'Quantity',
                   border: OutlineInputBorder(),
@@ -442,6 +476,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _notesController,
+                focusNode: _notesFocusNode,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _saveData(),
                 decoration: const InputDecoration(
                   labelText: 'Notes',
                   border: OutlineInputBorder(),
